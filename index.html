@@ -88,13 +88,14 @@
         const linhas = texto.split('\n').slice(1); // Ignora cabeçalho
         const slidesContainer = document.getElementById('slides');
 
-        linhas.forEach(linha => {
-          // Separa colunas respeitando aspas
+                linhas.forEach(linha => {
+          // Separa as colunas da planilha
           const cols = linha.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
-          const imgUrl = cols;
-          const linkUrl = cols || '#';
-          const altText = cols || 'Banner';
-          const status = (cols || 'sim').toLowerCase();
+          
+          const imgUrl = cols;          // Coluna A: Imagem
+          const linkUrl = cols || '#';  // Coluna B: Link
+          const altText = cols || 'Banner'; // Coluna C: Texto
+          const status = (cols || 'sim').toLowerCase(); // Coluna D: Status
 
           const isAtivo = (status !== 'não' && status !== 'nao' && status !== 'inativo' && status !== 'pausado');
 
@@ -106,6 +107,7 @@
             `;
           }
         });
+
 
         iniciarLogicaCarrossel();
       } catch (erro) {
