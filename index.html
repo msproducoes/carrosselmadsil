@@ -3,61 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Carrossel Google Sites</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
-      height: 100%;
       overflow: hidden;
       background: transparent;
       font-family: Arial, sans-serif;
     }
-
-    .carousel-container {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
     .carousel {
       position: relative;
       width: 100%;
-      /* Altere a proporção conforme suas imagens (ex: 16/9, 3/1, 21/9) */
+      /* Ajuste a proporção conforme seus banners (ex.: 16 / 9, 3 / 1, 21 / 9) */
       aspect-ratio: 16 / 9;
       overflow: hidden;
-      border-radius: 12px;
+      border-radius: 15px;
       touch-action: pan-y;
-      background-color: rgba(0, 0, 0, 0.05);
     }
-
     .slides {
       display: flex;
       height: 100%;
-      transition: transform 0.4s ease-in-out;
+      transition: transform 0.3s ease-in-out;
     }
-
     .slides a {
-      min-width: 100%;
+      flex: 0 0 100%;
+      width: 100%;
       height: 100%;
       display: block;
       user-select: none;
     }
-
     .slides img {
       width: 100%;
       height: 100%;
-      object-fit: cover; /* Evita que a imagem distorça */
-      border-radius: 12px;
+      object-fit: cover;
+      border-radius: 15px;
       display: block;
     }
-
     .nav-button {
       position: absolute;
       top: 50%;
@@ -65,122 +46,92 @@
       background: rgba(0, 0, 0, 0.4);
       color: white;
       border: none;
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 12px;
       z-index: 10;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.2s;
     }
-
-    .nav-button:hover {
-      background: rgba(0, 0, 0, 0.8);
-    }
-
-    .prev { left: 10px; }
-    .next { right: 10px; }
-
+    .nav-button:hover { background: rgba(0, 0, 0, 0.8); }
+    .prev { left: 8px; }
+    .next { right: 8px; }
     .indicators {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 0;
+      text-align: center;
+      padding: 6px 0 2px 0;
     }
-
     .dot {
       width: 8px;
       height: 8px;
-      background-color: #ccc;
+      margin: 0 4px;
+      background-color: #bbb;
       border-radius: 50%;
+      display: inline-block;
       cursor: pointer;
-      transition: background-color 0.3s, transform 0.3s;
+      transition: background-color 0.2s ease, transform 0.2s ease;
     }
-
     .dot.active {
-      background-color: #333;
+      background-color: #222;
       transform: scale(1.2);
-    }
-
-    /* Estado de carregamento */
-    .loading {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 14px;
-      color: #666;
     }
   </style>
 </head>
 <body>
 
-  <div class="carousel-container">
-    <div class="carousel" id="carousel">
-      <div class="loading" id="loading">Carregando banners...</div>
-      <div class="slides" id="slides"></div>
-      <button class="nav-button prev" onclick="prevSlide()">❮</button>
-      <button class="nav-button next" onclick="nextSlide()">❯</button>
-    </div>
-    <div class="indicators" id="indicators"></div>
+  <div class="carousel" id="carousel">
+    <div class="slides" id="slides"></div>
+    <button class="nav-button prev" onclick="prevSlide()">❮</button>
+    <button class="nav-button next" onclick="nextSlide()">❯</button>
   </div>
+  <div class="indicators" id="indicators"></div>
 
   <script>
-    // -------------------------------------------------------------
-    // ATENÇÃO: Cole abaixo o link da sua Planilha Publicada como CSV
-    // -------------------------------------------------------------
+    // Cole aqui o URL CSV da sua planilha publicada na web
     const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdRxjNeuZ9ChXcZB0P-zVQlXAoJ4wmvu0FxG_-BdweWLvB2Ywoih8bjgDAdvVYXThiwHQqtKAjuHz9/pub?gid=0&single=true&output=csv';
 
     async function carregarCarrossel() {
-      const slidesContainer = document.getElementById('slides');
-      const loading = document.getElementById('loading');
-
       try {
         const resposta = await fetch(CSV_URL);
         const texto = await resposta.text();
-        
-        // Separa as linhas do CSV ignorando o cabeçalho (primeira linha)
-        const linhas = texto.split('\n').slice(1);
-        let contadorBanners = 0;
+        const linhas = texto.split(/\r?\n/).slice(1);
+        const slidesContainer = document.getElementById('slides');
+
+        slidesContainer.innerHTML = '';
 
         linhas.forEach(linha => {
           if (!linha.trim()) return;
 
-          // Separa as colunas respeitando aspas
-          const cols = linha.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
-          
+          const cols = linha
+            .split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/)
+            .map(c => c.replace(/^"|"$/g, '').trim());
+
           const imgUrl = cols[0];
           const linkUrl = cols[1] || '#';
           const altText = cols[2] || 'Banner';
           const status = (cols[3] || 'sim').toLowerCase();
 
-          const isAtivo = (status !== 'não' && status !== 'nao' && status !== 'inativo' && status !== 'pausado');
+          const isAtivo = (
+            status !== 'não' &&
+            status !== 'nao' &&
+            status !== 'inativo' &&
+            status !== 'pausado'
+          );
 
           if (imgUrl && isAtivo) {
-            contadorBanners++;
             slidesContainer.innerHTML += `
-              <a href="${linkUrl}" target="_blank" rel="noopener noreferrer" draggable="false">
+              <a href="${linkUrl}" target="_blank" draggable="false">
                 <img src="${imgUrl}" alt="${altText}" draggable="false" />
               </a>
             `;
           }
         });
 
-        if (loading) loading.style.display = 'none';
-
-        if (contadorBanners > 0) {
-          iniciarLogicaCarrossel();
-        } else {
-          slidesContainer.innerHTML = '<p style="text-align:center; padding: 20px;">Nenhum banner ativo disponível.</p>';
-        }
-
+        iniciarLogicaCarrossel();
       } catch (erro) {
-        console.error('Erro ao carregar os dados da planilha:', erro);
-        if (loading) loading.textContent = 'Erro ao carregar banners.';
+        console.error('Erro ao carregar planilha:', erro);
       }
     }
 
@@ -189,15 +140,15 @@
       const totalSlides = slides.children.length;
       const indicators = document.getElementById('indicators');
       const carousel = document.getElementById('carousel');
+
+      if (!slides || totalSlides === 0) return;
+
+      indicators.innerHTML = '';
       let currentIndex = 0;
-      let autoSlideInterval;
+      let autoSlideInterval = null;
       let touchStartX = 0;
       let touchEndX = 0;
 
-      if (totalSlides === 0) return;
-
-      // Cria os pontos (dots)
-      indicators.innerHTML = '';
       for (let i = 0; i < totalSlides; i++) {
         const dot = document.createElement('span');
         dot.classList.add('dot');
@@ -209,71 +160,72 @@
         indicators.appendChild(dot);
       }
 
-      const dots = document.querySelectorAll('.dot');
+      const dots = indicators.querySelectorAll('.dot');
 
       function updateSlide() {
-        const offset = -currentIndex * carousel.offsetWidth;
-        slides.style.transform = `translateX(${offset}px)`;
-        
-        dots.forEach(d => d.classList.remove('active'));
-        if (dots[currentIndex]) {
-          dots[currentIndex].classList.add('active');
+        slides.style.transform = `translateX(-${currentIndex * 100}%)`;
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === currentIndex);
+        });
+      }
+
+      window.nextSlide = () => {
+        currentIndex = (currentIndex + 1) % totalSlides;
+        updateSlide();
+      };
+
+      window.prevSlide = () => {
+        currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+        updateSlide();
+      };
+
+      function startAutoSlide() {
+        stopAutoSlide();
+        if (totalSlides > 1) {
+          autoSlideInterval = setInterval(() => {
+            window.nextSlide();
+          }, 5000);
         }
       }
 
-      window.nextSlide = () => { 
-        currentIndex = (currentIndex + 1) % totalSlides; 
-        updateSlide(); 
-      };
-
-      window.prevSlide = () => { 
-        currentIndex = (currentIndex - 1 + totalSlides) % totalSlides; 
-        updateSlide(); 
-      };
-
-      function startAutoSlide() { 
-        autoSlideInterval = setInterval(window.nextSlide, 5000); 
+      function stopAutoSlide() {
+        if (autoSlideInterval) {
+          clearInterval(autoSlideInterval);
+          autoSlideInterval = null;
+        }
       }
 
-      function stopAutoSlide() { 
-        clearInterval(autoSlideInterval); 
+      function resetAutoSlide() {
+        stopAutoSlide();
+        startAutoSlide();
       }
 
-      function resetAutoSlide() { 
-        stopAutoSlide(); 
-        startAutoSlide(); 
-      }
-
-      // Suporte a Touch/Swipe no Celular
-      carousel.addEventListener('touchstart', e => { 
+      carousel.addEventListener('touchstart', (e) => {
         if (e.changedTouches && e.changedTouches[0]) {
-          touchStartX = e.changedTouches[0].screenX; 
+          touchStartX = e.changedTouches[0].screenX;
         }
-        stopAutoSlide(); 
+        stopAutoSlide();
       }, { passive: true });
 
-      carousel.addEventListener('touchend', e => {
+      carousel.addEventListener('touchend', (e) => {
         if (e.changedTouches && e.changedTouches[0]) {
           touchEndX = e.changedTouches[0].screenX;
-          if (touchStartX - touchEndX > 40) window.nextSlide();
-          else if (touchEndX - touchStartX > 40) window.prevSlide();
+          if (touchStartX - touchEndX > 40) {
+            window.nextSlide();
+          } else if (touchEndX - touchStartX > 40) {
+            window.prevSlide();
+          }
         }
         startAutoSlide();
       }, { passive: true });
 
-      // Garante alinhamento quando a janela redimensiona
-      window.addEventListener('resize', updateSlide);
-
-      // Inicializa
-      updateSlide();
-      startAutoSlide();
-
-      // Pausa ao passar o mouse por cima
       carousel.addEventListener('mouseenter', stopAutoSlide);
       carousel.addEventListener('mouseleave', startAutoSlide);
+
+      updateSlide();
+      startAutoSlide();
     }
 
-    // Inicia o carregamento
     carregarCarrossel();
   </script>
 </body>
