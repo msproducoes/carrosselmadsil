@@ -5,11 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
+    html {
       width: 100%;
-      overflow: hidden;
       background: transparent;
       font-family: Arial, sans-serif;
+    }
+    body {
+      width: 100%;
+      overflow-x: hidden;
+      overflow-y: visible;
+      background: transparent;
+      padding-bottom: 6px; /* Espaço de segurança para a bolinha ativa não ser cortada */
     }
     .carousel {
       position: relative;
@@ -62,9 +68,9 @@
     .next { right: 8px; }
     .indicators {
       text-align: center;
-      line-height: 0;
-      padding: 2px 0 0 0;
-      margin-top: -10px; /* Puxa as bolinhas para mais perto do banner */
+      line-height: 1;
+      padding: 4px 0;
+      margin-top: -6px; /* Ajusta a proximidade sem empurrar a bolinha para fora */
       position: relative;
       z-index: 15;
     }
