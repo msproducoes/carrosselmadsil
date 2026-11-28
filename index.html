@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: Arial, sans-serif;
+    }
+    .carousel {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 15px;
+      touch-action: pan-y;
+    }
+    .slides {
+      display: flex;
+      transition: transform 0.3s ease-in-out;
+    }
+    .slides a {
+      min-width: 100%;
+      display: block;
+      user-select: none;
+    }
+    .slides img {
+      width: 100%;
+      height: auto;
+      border-radius: 15px;
+      display: block;
+    }
+    .nav-button {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(0,0,0,0.4);
+      color: white;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 12px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-button:hover { background: rgba(0,0,0,0.8); }
+    .prev { left: 8px; }
+    .next { right: 8px; }
+    .indicators {
+      text-align: center;
+      padding: 6px 0 2px 0;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      margin: 0 4px;
+      background-color: #bbb;
+      border-radius: 50%;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .dot.active { background-color: #333; }
+  </style>
+</head>
+<body>
+
+  <div class="carousel" id="carousel">
+    <div class="slides" id="slides"></div>
+    <button class="nav-button prev" onclick="prevSlide()">❮</button>
+    <button class="nav-button next" onclick="nextSlide()">❯</button>
+  </div>
+  <div class="indicators" id="indicators"></div>
+
+  <script>
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/1JFso5YHRTzuzEcUm9l0qtbvRQdSUitQzHE3dq-QVxcg/edit?usp=sharing';
+
+    async function carregarCarrossel() {
+      try {
+        const resposta = await fetch(CSV_URL);
+        const texto = await resposta.text();
+        const linhas = texto.split('\n').slice(1); // Ignora cabeçalho
+        const slidesContainer = document.getElementById('slides');
+
+        linhas.forEach(linha => {
+          // Separa colunas respeitando aspas
+          const cols = linha.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
+          const imgUrl = cols;
+          const linkUrl = cols || '#';
+          const altText = cols || 'Banner';
+          const status = (cols || 'sim').toLowerCase();
+
+          const isAtivo = (status !== 'não' && status !== 'nao' && status !== 'inativo' && status !== 'pausado');
+
+          if (imgUrl && isAtivo) {
+            slidesContainer.innerHTML += `
+              <a href="${linkUrl}" target="_blank" draggable="false">
+                <img src="${imgUrl}" alt="${altText}" draggable="false" />
+              </a>
+            `;
+          }
+        });
+
+        iniciarLogicaCarrossel();
+      } catch (erro) {
+        console.error('Erro ao carregar planilha:', erro);
+      }
+    }
+
+    function iniciarLogicaCarrossel() {
+      const slides = document.getElementById('slides');
+      const totalSlides = slides.children.length;
+      const indicators = document.getElementById('indicators');
+      const carousel = document.getElementById('carousel');
+      let currentIndex = 0;
+      let autoSlideInterval;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      if (totalSlides === 0) return;
+
+      for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('span');
+        dot.classList.add('dot');
+        dot.addEventListener('click', () => {
+          currentIndex = i;
+          updateSlide();
+          resetAutoSlide();
+        });
+        indicators.appendChild(dot);
+      }
+
+      const dots = document.querySelectorAll('.dot');
+
+      function updateSlide() {
+        const offset = -currentIndex * carousel.offsetWidth;
+        slides.style.transform = `translateX(${offset}px)`;
+        dots.forEach(d => d.classList.remove('active'));
+        if (dots[currentIndex]) dots[currentIndex].classList.add('active');
+      }
+
+      window.nextSlide = () => { currentIndex = (currentIndex + 1) % totalSlides; updateSlide(); };
+      window.prevSlide = () => { currentIndex = (currentIndex - 1 + totalSlides) % totalSlides; updateSlide(); };
+
+      function startAutoSlide() { autoSlideInterval = setInterval(window.nextSlide, 5000); }
+      function stopAutoSlide() { clearInterval(autoSlideInterval); }
+      function resetAutoSlide() { stopAutoSlide(); startAutoSlide(); }
+
+      carousel.addEventListener('touchstart', e => { touchStartX = e.changedTouches.screenX; stopAutoSlide(); }, { passive: true });
+      carousel.addEventListener('touchend', e => {
+        touchEndX = e.changedTouches.screenX;
+        if (touchStartX - touchEndX > 40) window.nextSlide();
+        else if (touchEndX - touchStartX > 40) window.prevSlide();
+        startAutoSlide();
+      }, { passive: true });
+
+      window.addEventListener('resize', updateSlide);
+      updateSlide();
+      startAutoSlide();
+      carousel.addEventListener('mouseenter', stopAutoSlide);
+      carousel.addEventListener('mouseleave', startAutoSlide);
+    }
+
+    carregarCarrossel();
+  </script>
+</body>
+</html>
