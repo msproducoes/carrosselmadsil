@@ -79,23 +79,22 @@
   <div class="indicators" id="indicators"></div>
 
   <script>
-    const CSV_URL = 'https://docs.google.com/spreadsheets/d/1JFso5YHRTzuzEcUm9l0qtbvRQdSUitQzHE3dq-QVxcg/edit?usp=sharing';
+    const CSV_URL = 'https://google.com';
 
     async function carregarCarrossel() {
       try {
         const resposta = await fetch(CSV_URL);
         const texto = await resposta.text();
-        const linhas = texto.split('\n').slice(1); // Ignora cabeçalho
+        const linhas = texto.split('\n').slice(1);
         const slidesContainer = document.getElementById('slides');
 
-                linhas.forEach(linha => {
-          // Separa as colunas da planilha
+        linhas.forEach(linha => {
           const cols = linha.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(c => c.replace(/^"|"$/g, '').trim());
           
-          const imgUrl = cols;          // Coluna A: Imagem
-          const linkUrl = cols || '#';  // Coluna B: Link
-          const altText = cols || 'Banner'; // Coluna C: Texto
-          const status = (cols || 'sim').toLowerCase(); // Coluna D: Status
+          const imgUrl = cols.at(0);
+          const linkUrl = cols.at(1) || '#';
+          const altText = cols.at(2) || 'Banner';
+          const status = (cols.at(3) || 'sim').toLowerCase();
 
           const isAtivo = (status !== 'não' && status !== 'nao' && status !== 'inativo' && status !== 'pausado');
 
@@ -107,7 +106,6 @@
             `;
           }
         });
-
 
         iniciarLogicaCarrossel();
       } catch (erro) {
@@ -144,7 +142,7 @@
         const offset = -currentIndex * carousel.offsetWidth;
         slides.style.transform = `translateX(${offset}px)`;
         dots.forEach(d => d.classList.remove('active'));
-        if (dots[currentIndex]) dots[currentIndex].classList.add('active');
+        if (dots.at(currentIndex)) dots.at(currentIndex).classList.add('active');
       }
 
       window.nextSlide = () => { currentIndex = (currentIndex + 1) % totalSlides; updateSlide(); };
@@ -154,9 +152,9 @@
       function stopAutoSlide() { clearInterval(autoSlideInterval); }
       function resetAutoSlide() { stopAutoSlide(); startAutoSlide(); }
 
-      carousel.addEventListener('touchstart', e => { touchStartX = e.changedTouches.screenX; stopAutoSlide(); }, { passive: true });
+      carousel.addEventListener('touchstart', e => { touchStartX = e.changedTouches.item(0).screenX; stopAutoSlide(); }, { passive: true });
       carousel.addEventListener('touchend', e => {
-        touchEndX = e.changedTouches.screenX;
+        touchEndX = e.changedTouches.item(0).screenX;
         if (touchStartX - touchEndX > 40) window.nextSlide();
         else if (touchEndX - touchStartX > 40) window.prevSlide();
         startAutoSlide();
