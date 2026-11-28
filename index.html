@@ -14,8 +14,8 @@
     .carousel {
       position: relative;
       width: 100%;
-      /* Ajuste a proporção conforme seus banners (ex.: 16 / 9, 3 / 1, 21 / 9) */
-      aspect-ratio: 16 / 9;
+      /* Usar 3.3/1 garante o formato exato panorâmico dos banners */
+      aspect-ratio: 3.3 / 1;
       overflow: hidden;
       border-radius: 15px;
       touch-action: pan-y;
@@ -35,7 +35,8 @@
     .slides img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      /* O 'contain' impede qualquer zoom e preserva a imagem inteira */
+      object-fit: contain;
       border-radius: 15px;
       display: block;
     }
