@@ -5,9 +5,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
     html, body {
       width: 100%;
+      height: 100%;
       overflow: hidden;
       background: transparent;
       font-family: Arial, sans-serif;
@@ -15,8 +20,7 @@
     .carousel {
       position: relative;
       width: 100%;
-      /* Usar 3.3/1 garante o formato exato panorâmico dos banners */
-      aspect-ratio: 3.7 / 1;
+      height: calc(100% - 18px); /* Reserva espaço para os pontos navegadores */
       overflow: hidden;
       touch-action: pan-y;
     }
@@ -35,9 +39,9 @@
     .slides img {
       width: 100%;
       height: 100%;
-      /* O 'contain' impede qualquer zoom e preserva a imagem inteira */
-      object-fit: contain;
-      border-radius: 15px;
+      /* Use 'cover' para preencher todo o bloco ou 'contain' para não cortar as bordas da imagem */
+      object-fit: cover; 
+      border-radius: 12px;
       display: block;
     }
     .nav-button {
@@ -62,9 +66,8 @@
     .next { right: 8px; }
     .indicators {
       text-align: center;
-      line-height: 0;
-      padding: 2px 0 0 0;
-      margin-top: -5px; /* Puxa as bolinhas para mais perto do banner */
+      height: 18px;
+      line-height: 18px;
       position: relative;
       z-index: 15;
     }
@@ -72,7 +75,6 @@
       width: 8px;
       height: 8px;
       margin: 0 4px;
-      margin-bottom: 1px;
       background-color: #bbb;
       border-radius: 50%;
       display: inline-block;
@@ -95,8 +97,7 @@
   <div class="indicators" id="indicators"></div>
 
   <script>
-    // Cole aqui o URL CSV da sua planilha publicada na web
-    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdRxjNeuZ9ChXcZB0P-zVQlXAoJ4wmvu0FxG_-BdweWLvB2Ywoih8bjgDAdvVYXThiwHQqtKAjuHz9/pub?gid=0&single=true&output=csv';
+    const CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRdRxjNeuZ9ChXcZB0P-zVQlXAoJ4wmvu0FxG_-BdweWLvB2Ywoih8bjgDAdvVYXThiwHQqtKAjuHz9/pub?gid=1358970353&single=true&output=csv';
 
     async function carregarCarrossel() {
       try {
